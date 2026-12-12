@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#171719" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Fight Bot Club · 机甲擂台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🤖%3C/text%3E%3C/svg%3E" />
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/anton.woff2" crossorigin fetchpriority="high">
+  <link rel="preload" as="image" href="./avatars/thumb/a01.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./avatars/thumb/a02.webp" fetchpriority="high">
+  <!-- 暂时隐藏的分身 <link rel="preload" as="image" href="/avatars/thumb/a03.webp" fetchpriority="high"> -->
+  <link rel="preload" as="image" href="./avatars/thumb/a04.webp" fetchpriority="high">
+  <!-- 暂时隐藏的分身 <link rel="preload" as="image" href="/avatars/thumb/a05.webp" fetchpriority="high"> -->
+  <!-- 暂时隐藏的分身 <link rel="preload" as="image" href="/avatars/thumb/a06.webp" fetchpriority="high"> -->
+  <link rel="preload" as="image" href="./avatars/thumb/a07.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./avatars/thumb/a08.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./avatars/thumb/a09.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./avatars/thumb/a10.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./avatars/thumb/a11.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./avatars/thumb/a12.webp" fetchpriority="high">
+  <script type="module" crossorigin src="./assets/index-DsKgL5yu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C8msvTBZ.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+    <div id="fx-layer"></div>
+
+    <!-- 顶部 HUD -->
+    <div id="hud" class="hidden">
+      <div class="bars">
+        <div class="fcard" id="fc0">
+          <div class="fc-top"><div class="fc-frame"><img class="fc-ava" alt="" /></div><div class="fc-meta"><div class="fc-name">—</div><div class="fc-sub">—</div></div></div>
+          <div class="hp"><div class="hp-lag"></div><div class="hp-fill"></div><span class="hp-num"></span></div>
+          <div class="en"><div class="en-fill"></div></div>
+        </div>
+        <div class="mid"><div id="timer">00</div><div id="round">ROUND 1</div></div>
+        <div class="fcard right" id="fc1">
+          <div class="fc-top"><div class="fc-frame"><img class="fc-ava" alt="" /></div><div class="fc-meta"><div class="fc-name">—</div><div class="fc-sub">—</div></div></div>
+          <div class="hp"><div class="hp-lag"></div><div class="hp-fill"></div><span class="hp-num"></span></div>
+          <div class="en"><div class="en-fill"></div></div>
+        </div>
+      </div>
+      <div id="ultClock"><span class="uk-l">ULT</span><i><s></s></i><b>10</b></div>
+      <div id="ticker"></div>
+    </div>
+
+    <!-- 中央横幅 -->
+    <div id="introCard"></div>
+    <div id="banner"><div class="b-main"></div><div class="b-sub"></div></div>
+    <div id="ultcut"><div class="uc-inner"><div class="uc-ava"><img alt="" /></div><div class="uc-txt"><div class="uc-tag">ULTIMATE</div><div class="uc-name"></div><div class="uc-owner"></div></div></div></div>
+
+    <!-- 底部：队列 + 操作 -->
+    <div id="bottom" class="hidden">
+      <div id="queueWrap">
+        <div class="q-title"><span>候场</span><b id="qCount"></b></div>
+        <div id="queue"></div>
+      </div>
+      <div class="actions">
+        <button id="btnRoster" class="ghost"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9.5 17h5"/></svg><span>排行</span></button>
+        <button id="btnCreate" class="primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="btnCreateTxt">创造机器人</span></button>
+        <button id="btnReplays" class="ghost" title="战斗回放"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3z"/><circle cx="7" cy="10" r="1"/></svg><span>回放</span></button>
+      </div>
+    </div>
+
+    <!-- 启动加载 -->
+    <div id="start" class="sheet-full">
+      <div class="st-hero">
+        <div class="st-logo"><span class="b-main l1">FIGHT</span><span class="b-main l2">BOT CLUB</span></div>
+        <p class="st-sub">一句话造出你的机器人，坐进驾驶舱，看它在擂台上自主开打</p>
+      </div>
+      <div class="st-foot"><div class="st-loadbar"><i></i></div><div id="loadTip">正在加载擂台…</div></div>
+    </div>
+
+    <div id="panelShade" aria-hidden="true"></div>
+    <!-- 选择分身（首次创造机器人时弹出） -->
+    <div id="pilot" class="sheet hidden">
+      <div class="sh-head"><div class="sh-title"><small>PILOT</small>选择你的分身</div><button class="sh-close" aria-label="关闭" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sh-body">
+        <div class="pl-sub">分身会坐进你造的机甲驾驶舱，代表你出战</div>
+        <div id="avaGrid"></div>
+        <button id="btnPilot" class="primary big">确认分身 · <span id="avaName"></span></button>
+      </div>
+    </div>
+
+    <!-- 我的机器人（机库 + 创造 + 五行属性，同一面板） -->
+    <div id="create" class="sheet hidden" data-mode="hangar">
+      <div class="sh-head"><button id="btnBack" class="sh-back hidden" title="返回我的机器人"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sh-title"><small id="shKicker">HANGAR</small><span id="shTitle">我的机器人</span></div><button id="pilotChip" title="我的分身"><span class="pilot-avatar"><img alt=""></span><span>我的分身</span></button><button class="sh-close" aria-label="关闭" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sh-body">
+        <div id="pvRow">
+          <div id="previewBox">
+            <div id="genFx">
+              <div class="scanline"></div>
+              <div class="gen-stage">
+                <svg class="gen-wire" viewBox="0 0 64 64" aria-hidden="true"><rect x="24" y="8" width="16" height="12" rx="1"/><path d="M16 20h32l4 8v12h-6v-8H18v8h-6V28l4-8zM22 40h20v6H22zM22 46h8v12h-8zM34 46h8v12h-8z"/></svg>
+                <div class="gen-text">AI 生成中…</div>
+              </div>
+            </div>
+            <div id="previewHint">点击随机即时拼装，或输入关键词定制</div>
+            <div id="pvActions">
+              <div id="pvMoreWrap" class="pv-more-wrap hidden">
+                <button id="btnMore" type="button" class="pv-ico-btn pv-more-btn" aria-label="更多操作" title="更多操作" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>
+                <div id="pvMoreMenu" class="pv-more-menu hidden" role="menu">
+                  <button id="btnDel" type="button" class="hg-del pv-menu-item hidden" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-12M10 11v5M14 11v5"/></svg><span>删除机甲</span></button>
+                </div>
+              </div>
+              <button id="hlShareAsset" class="hl-share pv-share-btn hidden" aria-label="分享" title="分享"></button>
+            </div>
+            <div id="pvDragHint" class="pv-drag-hint hidden" aria-hidden="true">↔ 滑动旋转</div>
+          </div>
+        </div>
+        <div id="previewInfo" class="hidden">
+          <div class="pi-head"><div class="pi-title-grp"><div class="pi-name"></div><div class="pi-elem"></div></div><span id="hgRec"></span></div>
+          <div class="pi-meta"><div class="pi-role"></div><div class="pi-sw"></div></div>
+          <div class="pi-subrow"><div class="pi-moves"></div><div id="elemMatch"></div></div>
+        </div>
+        <!-- 机库：已保存的机器人 -->
+        <div id="hangar" class="hidden">
+          <div class="hg-h"><b>已保存 <em id="hgCount">0</em> 台</b></div>
+          <div id="hgStrip"></div>
+        </div>
+        <!-- 创造：即时随机拼装 / 自定义 AI 定制 -->
+        <div id="build">
+          <div class="field">
+            <textarea id="prompt" maxlength="60" rows="2" enterkeyhint="go" autocomplete="off" placeholder="输入关键词，本地拼装机甲，例如：霓虹刺客，双刀"></textarea>
+          </div>
+          <div class="sh-actions">
+            <button id="btnRand" type="button" class="ghost" title="即时摇出组件拼装随机机甲"><span class="dice">🎲</span><span>随机</span></button>
+            <button id="btnGen" type="button" class="ghost"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span>AI 生成</span></button>
+          </div>
+        </div>
+        <!-- 五行属性单行闭环 -->
+        <div id="elemBox">
+          <div id="elemCur" class="hidden"></div>
+          <div id="elemLoop"></div>
+        </div>
+        <div class="dock">
+          <button id="btnJoin" class="primary" disabled>出战</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 生成失败操作弹窗（删除或重试，任选均先删除原失败卡片） -->
+    <div id="failModal" class="fm-mask hidden" role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+      <div class="fm-card">
+        <button id="btnFailClose" type="button" class="fm-close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="fm-head">
+          <span class="fm-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg></span>
+          <div id="fmTitle" class="fm-title">机甲生成失败</div>
+        </div>
+        <div id="fmPrompt" class="fm-prompt hidden"></div>
+        <div id="fmReason" class="fm-reason">本次 AI 生成未能完成，可删除记录或重新生成</div>
+        <div class="fm-actions">
+          <button id="btnFailDel" type="button" class="fm-btn fm-del">删除</button>
+          <button id="btnFailRetry" type="button" class="fm-btn fm-retry">重试</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 今日排行（用户维度） -->
+    <div id="roster" class="sheet hidden">
+      <div class="sh-head"><div class="sh-title"><small>RANKING</small>今日排行</div><button class="sh-close" aria-label="关闭" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sh-body"><div class="rk-rule"></div><div id="rosterList"></div></div>
+    </div>
+
+    <div id="toast"></div>
+    <div id="tapHint" class="hidden">点击屏幕开启声音</div>
+  </div>
+</body>
+</html>
